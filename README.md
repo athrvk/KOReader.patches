@@ -18,7 +18,7 @@ Fixes the [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin) ho
 
 **Tested with:** KOReader v2026.07.1 and SimpleUI 3.1.1. SimpleUI 3.2.0 has the same code paths.
 
-> **Status: not yet tested on a device.** The patch was checked by reading the code and with stubbed tests on a PC.
+> **Status: tested on a Kindle Paperwhite 5 (11th gen) with KOReader v2026.07.1 and SimpleUI 3.1.1.** After a two-finger-swipe rotation, the whole home screen is laid out in the new orientation.
 
 ### Install
 

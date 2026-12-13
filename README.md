@@ -20,12 +20,40 @@ Fixes the [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin) ho
 
 > **Status: tested on a Kindle Paperwhite 5 (11th gen) with KOReader v2026.07.1 and SimpleUI 3.1.1.** After a two-finger-swipe rotation, the whole home screen is laid out in the new orientation.
 
-### Install
+## 2-ssh-toggle.lua
 
-1. Copy `2-simpleui-rotate-gesture.lua` into `koreader/patches/` on your device. Create the folder if it doesn't exist; on a Kindle it is `/mnt/us/koreader/patches/`.
+Makes KOReader's "SSH server" toggle dependable on a Kindle. It does nothing on other devices.
+
+**Symptoms:**
+- SSH hangs or times out a few minutes after you turn it on.
+- The toggle shows SSH as on when the server has died, so you have to tap it twice.
+- Turning SSH off fails, with `SSH: graceful stop failed: dropbear process did not exit` in `crash.log`.
+
+**Causes:**
+- When the Kindle goes to sleep it switches Wi-Fi off, which cuts every connection.
+- KOReader decides whether SSH is on by checking for a pid file, not for a running server.
+- The stop code waits with `ffiutil.sleep(0.1)`. On Linux that only takes whole seconds, so it doesn't wait at all.
+
+**What the patch does:**
+- **On:** turns Wi-Fi on if needed, starts the server with your usual SSH settings, and keeps the Kindle awake for 15 minutes.
+- **Off:** stops the server, removes its firewall rules and lets the Kindle sleep normally again.
+- **State:** the toggle checks that the server process is really running.
+- **Restarting KOReader:** SSH keeps running, as it does without the patch, and the rest of the 15 minutes carries on.
+
+**Good to know:**
+- The 15 minutes start when you turn SSH on; using SSH doesn't extend them. Afterwards the server stays on, but connections drop when the Kindle sleeps. To change the time, edit `HOLD` (in seconds) at the top of the file.
+- During the 15 minutes the power button and cover may not put the Kindle to sleep. Turn SSH off first.
+- If KOReader crashes during that time, the Kindle stays awake until you open KOReader again or reboot.
+- It replaces part of the SSH plugin's code, so check it again after a KOReader update. KOReader 2026.11 changes [how the server is stopped](https://github.com/koreader/koreader/pull/15878).
+
+> **Status: tested on a Kindle Paperwhite 5 (11th gen) with KOReader v2026.07.1.** Turning SSH off and on works, and the server survives a KOReader restart. The other cases were tested on a PC with a stand-in server.
+
+## Install
+
+1. Copy the patch you want into `koreader/patches/` on your device. Create the folder if it doesn't exist; on a Kindle it is `/mnt/us/koreader/patches/`.
 2. Restart KOReader.
 
-To remove the patch, delete the file and restart KOReader.
+To remove a patch, delete its file and restart KOReader.
 
 ## License
 

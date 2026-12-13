@@ -22,7 +22,7 @@ Fixes the [SimpleUI](https://github.com/doctorhetfield-cmd/simpleui.koplugin) ho
 
 ## 2-ssh-toggle.lua
 
-Makes KOReader's "SSH server" toggle dependable on a Kindle. It does nothing on other devices.
+Fixes several problems with KOReader's "SSH server" toggle on a Kindle. It does nothing on other devices.
 
 **Symptoms:**
 - SSH hangs or times out a few minutes after you turn it on.
@@ -32,7 +32,8 @@ Makes KOReader's "SSH server" toggle dependable on a Kindle. It does nothing on 
 **Causes:**
 - When the Kindle goes to sleep it switches Wi-Fi off, which cuts every connection.
 - KOReader decides whether SSH is on by checking for a pid file, not for a running server.
-- The stop code waits with `ffiutil.sleep(0.1)`. On Linux that only takes whole seconds, so it doesn't wait at all.
+- In v2026.07.1, stopping SSH with no open connections never signals the server, which gives the `graceful stop failed` error. KOReader has fixed this for 2026.11 ([#15868](https://github.com/koreader/koreader/pull/15868), [#15878](https://github.com/koreader/koreader/pull/15878)).
+- The stop code also waits with `ffiutil.sleep(0.1)`. On Linux that only takes whole seconds, so it doesn't wait at all. A fix is proposed in [#16550](https://github.com/koreader/koreader/pull/16550).
 
 **What the patch does:**
 - **On:** turns Wi-Fi on if needed, starts the server with your usual SSH settings, and keeps the Kindle awake for 15 minutes.
@@ -46,7 +47,7 @@ Makes KOReader's "SSH server" toggle dependable on a Kindle. It does nothing on 
 - If KOReader crashes during that time, the Kindle stays awake until you open KOReader again or reboot.
 - It replaces part of the SSH plugin's code, so check it again after a KOReader update. KOReader 2026.11 changes [how the server is stopped](https://github.com/koreader/koreader/pull/15878).
 
-> **Status: tested on a Kindle Paperwhite 5 (11th gen) with KOReader v2026.07.1.** Turning SSH off and on works, and the server survives a KOReader restart. The other cases were tested on a PC with a stand-in server.
+> **Status: tested on a Kindle Paperwhite 5 (11th gen) with KOReader v2026.07.1.** Turning SSH off and on works, and the server survives a KOReader restart. The other cases were tested on a PC with a stand-in server. Whether a connection stays up for the full 15 minutes hasn't been confirmed on the device yet.
 
 ## Install
 
